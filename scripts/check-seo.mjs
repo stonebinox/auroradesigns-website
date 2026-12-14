@@ -7,6 +7,7 @@ export const BANNED_COPY = [
   'unparalleled', 'revolutionary', 'groundbreaking', 'cutting-edge', 'number one',
   '#1', 'most trusted', 'guaranteed', 'industry-leading', 'state-of-the-art', 'best-in-class',
 ];
+export const BANNED_CLIENT_NAMES = ['ScraperAPI', 'saas.group', 'Torc', 'Nearly Perfect'];
 const BANNED_SCHEMA_TYPES = ['LocalBusiness', 'AggregateRating', 'Review'];
 const PLACEHOLDERS = /localhost|\b127(?:\.\d{1,3}){3}\b|\b0\.0\.0\.0\b|(?<![\w:])\[?::1\]?(?![\w:])|\bexample\.[a-z]{2,}\b|your-?domain/i;
 
@@ -196,6 +197,25 @@ for (const file of htmlFiles) {
   guard(rel(file), textOf(read(file).replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, ' ')));
 }
 if (llms !== null) guard('llms.txt', llms);
+
+const clientName = (n) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/ /g, '[\\s-]?').replace(/^ScraperAPI$/i, 'Scraper[\\s-]?API');
+const bannedClients = new RegExp(
+  `(?<!\\w)(?:${BANNED_CLIENT_NAMES.map(clientName).join('|')})(?!\\w)`, 'gi');
+const seenClients = new Set();
+const clientGuard = (name, text) => {
+  for (const m of text.matchAll(bannedClients)) {
+    const key = `${name}|${m[0].toLowerCase()}`;
+    if (seenClients.has(key)) continue;
+    seenClients.add(key);
+    const s = text.slice(Math.max(0, m.index - 40), m.index + m[0].length + 40).replace(/\s+/g, ' ');
+    fail(name, `banned client name "${m[0]}" in: ...${s}...`);
+  }
+};
+for (const file of files.filter((f) => /\.(html|txt|xml|json|js|mjs|css|svg|webmanifest)$/i.test(f))) {
+  const raw = read(file);
+  clientGuard(rel(file), raw);
+  if (file.endsWith('.html')) clientGuard(rel(file), textOf(raw.replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, ' ')));
+}
 
 const EM_DASH = '\u2014';
 const TEXT_FILE = /\.(html|txt|xml|css|js|mjs|json|svg|webmanifest)$/i;

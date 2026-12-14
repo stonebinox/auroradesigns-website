@@ -171,7 +171,7 @@ const services: Service[] = [
       ],
       proof: ['recruitment-talent-workflow-rebuild'],
       proofNote:
-        'The recruitment case study: a human-mediated talent service rebuilt into a self-serve, AI-driven recruiter workflow during an acquisition-scale migration.',
+        'The recruitment case study: a human-mediated talent service rebuilt into a self-serve, AI-driven recruiter workflow during a large migration.',
       related: ['ai-agents-mcp', 'forward-deployed-engineering'],
       faqs: [
         {
