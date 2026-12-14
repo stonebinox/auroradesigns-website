@@ -18,6 +18,7 @@ export const aboutPage = {
   beliefs: ['Write it down.', 'Check everything.', 'Keep a human in charge.'],
   foundersHeading: 'Founders',
   linkedinLabel: 'LinkedIn',
+  personalSiteLabel: 'anoopsanthanam.com',
   productsHeading: 'Products we build and run',
   locationHeading: 'Where we work',
   locationPrefix: 'Bangalore, remote, with clients in',

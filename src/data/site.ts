@@ -32,7 +32,15 @@ export interface SiteData {
   social: { label: string; href: string }[];
   entity: string;
   category: string;
-  founders: { name: string; jobTitle: string; summary?: string; sameAs: string[] }[];
+  founders: {
+    name: string;
+    jobTitle: string;
+    summary?: string;
+    sameAs: string[];
+    personId?: string;
+    url?: string;
+    email?: string;
+  }[];
   sameAs: string[];
   knowsAbout: string[];
   services: Service[];
@@ -235,11 +243,14 @@ export const site: SiteData = {
   founders: [
     {
       name: 'Anoop Santhanam',
-      jobTitle: 'Co-founder',
+      jobTitle: 'Co-founder, Aurora Designs LLP',
       summary: 'Leads engineering.',
-      sameAs: ['https://linkedin.com/in/anoop-1507'],
+      personId: 'https://anoopsanthanam.com/#person',
+      url: 'https://anoopsanthanam.com/',
+      email: 'anoop@auroradesignshq.com',
+      sameAs: ['https://anoopsanthanam.com/', 'https://linkedin.com/in/anoop-1507'],
     },
-    { name: 'Anusha Rao', jobTitle: 'Co-founder', sameAs: [] },
+    { name: 'Anusha Rao', jobTitle: 'Co-founder, Aurora Designs LLP', sameAs: [] },
   ],
   sameAs: [
     'https://www.instagram.com/auroradesignsai/',

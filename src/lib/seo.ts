@@ -5,9 +5,12 @@ export type JsonLdNode = Record<string, unknown>;
 export const ids = {
   organization: `${site.url}/#organization`,
   website: `${site.url}/#website`,
-  founder: (name: string) => `${site.url}/#founder-${slugify(name)}`,
   service: (id: string) => `${site.url}/#service-${id}`,
 };
+
+export function founderId(f: { name: string; personId?: string }): string {
+  return f.personId ?? `${site.url}/#founder-${slugify(f.name)}`;
+}
 
 function slugify(value: string): string {
   return value
@@ -39,7 +42,7 @@ export function organizationNode(): JsonLdNode {
     knowsAbout: site.knowsAbout,
     sameAs: site.sameAs,
     areaServed: site.countries,
-    founder: site.founders.map((f) => ({ '@id': ids.founder(f.name) })),
+    founder: site.founders.map((f) => ({ '@id': founderId(f) })),
   };
 }
 
@@ -57,9 +60,11 @@ export function websiteNode(): JsonLdNode {
 export function founderNodes(): JsonLdNode[] {
   return site.founders.map((f) => ({
     '@type': 'Person',
-    '@id': ids.founder(f.name),
+    '@id': founderId(f),
     name: f.name,
     jobTitle: f.jobTitle,
+    ...(f.url ? { url: f.url } : {}),
+    ...(f.email ? { email: f.email } : {}),
     worksFor: { '@id': ids.organization },
     ...(f.sameAs.length > 0 ? { sameAs: f.sameAs } : {}),
   }));

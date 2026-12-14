@@ -15,6 +15,10 @@ const distDir = resolve(process.argv[2] || process.env.SEO_DIST || 'dist');
 const configUrl = pathToFileURL(resolve(import.meta.dirname, '../astro.config.mjs')).href;
 const origin = new URL((await import(configUrl)).default.site).origin;
 
+const PERSON_ID = 'https://anoopsanthanam.com/#person';
+const PERSON_URL = 'https://anoopsanthanam.com/';
+const ORG_ID = `${origin}/#organization`;
+
 const failures = [];
 const fail = (file, msg) => failures.push(`${file}: ${msg}`);
 const rel = (p) => relative(distDir, p) || p;
@@ -110,6 +114,17 @@ for (const file of htmlFiles) {
   for (const t of collectTypes(data['@graph'])) {
     if (BANNED_SCHEMA_TYPES.includes(t)) fail(f, `JSON-LD contains banned type ${t}`);
   }
+  const isType = (n, t) => [].concat(n?.['@type'] ?? []).includes(t);
+  const person = data['@graph'].find((n) => isType(n, 'Person') && n['@id'] === PERSON_ID);
+  if (!person) fail(f, `JSON-LD has no Person node with @id ${PERSON_ID}`);
+  else {
+    if (person.url !== PERSON_URL) fail(f, `Person url must be ${PERSON_URL}`);
+    if (person.worksFor?.['@id'] !== ORG_ID) fail(f, `Person worksFor must be ${ORG_ID}`);
+  }
+  const org = data['@graph'].find((n) => isType(n, 'Organization'));
+  if (!org || !Array.isArray(org.founder) || !org.founder.some((x) => x?.['@id'] === PERSON_ID)) {
+    fail(f, `Organization founder must include {"@id":"${PERSON_ID}"}`);
+  }
 }
 for (const [label, map] of [['title', titles], ['meta description', descriptions]]) {
   for (const [v, list] of map) if (list.length > 1) fail(list.join(', '), `duplicate ${label} "${v}"`);
@@ -162,10 +177,16 @@ else {
   }
 }
 
+for (const p of ['index.html', 'about/index.html']) {
+  const pf = join(distDir, p);
+  if (!existsSync(pf) || !tags(read(pf), 'a').some((t) => attr(t, 'href') === PERSON_URL)) fail(p, `missing <a> link to ${PERSON_URL}`);
+}
+
 const llmsFile = join(distDir, 'llms.txt');
 const llms = existsSync(llmsFile) ? read(llmsFile) : null;
 if (llms === null) fail('llms.txt', 'file is missing');
 else {
+  if (!llms.includes(`](${PERSON_URL})`)) fail('llms.txt', `missing markdown link to ${PERSON_URL}`);
   const urls = new Set([
     ...[...llms.matchAll(/\]\(\s*([^)\s]+)/g)].map((m) => m[1]),
     ...(llms.match(/https?:\/\/[^\s)<>\]]+/g) || []).map((u) => u.replace(/[.,;:]+$/, '')),

@@ -40,7 +40,12 @@ export const GET: APIRoute = async () => {
     '## Founders',
     '',
     ...site.founders.map((f) => {
-      const links = f.sameAs.map((u) => (u.includes('linkedin.com') ? `LinkedIn: ${u}` : u));
+      const links = [
+        ...(f.url ? [`Website: [${f.url}](${f.url})`] : []),
+        ...f.sameAs
+          .filter((u) => u !== f.url)
+          .map((u) => (u.includes('linkedin.com') ? `LinkedIn: ${u}` : u)),
+      ];
       return links.length > 0 ? `- ${f.name}, ${f.jobTitle}. ${links.join(' ')}` : `- ${f.name}, ${f.jobTitle}`;
     }),
     '',

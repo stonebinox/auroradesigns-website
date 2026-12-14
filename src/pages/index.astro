@@ -24,9 +24,9 @@ const products = allProducts.sort((a, b) => {
 });
 
 const NBSP = '\u00A0';
-const foundersLine = `${sections.about.foundedByPrefix} ${joinNames(
-  site.founders.map((f) => f.name.replace(/ /g, NBSP)),
-)}.`;
+const founderNames = site.founders.map((f) => ({ name: f.name.replace(/ /g, NBSP), url: f.url }));
+const founderSep = '\u0000';
+const founderParts = joinNames(founderNames.map((_, i) => `${founderSep}${i}${founderSep}`)).split(founderSep);
 
 function statusLabel(status: 'live' | 'building' | 'private'): string {
   if (status === 'live') return 'Live';
@@ -161,7 +161,18 @@ function statusLabel(status: 'live' | 'building' | 'private'): string {
       </SectionHeading>
       <div class="about__content" data-reveal>
         <p class="about__entity">{site.entity}</p>
-        <p class="about__founders">{foundersLine}</p>
+        <p class="about__founders">
+          {sections.about.foundedByPrefix}{' '}
+          {founderParts.map((part, i) => {
+            if (i % 2 === 0) return part;
+            const founder = founderNames[Number(part)];
+            return founder.url ? (
+              <a class="about__founder-link" href={founder.url} target="_blank" rel="noopener noreferrer">{founder.name}</a>
+            ) : (
+              founder.name
+            );
+          })}.
+        </p>
         <ul class="about__services" aria-label={sections.about.servicesLabel} role="list">
           {site.services.map((service) => (
             <li class="about__service">
@@ -750,6 +761,24 @@ function statusLabel(status: 'live' | 'building' | 'private'): string {
     font-size: var(--fs-2);
     color: var(--muted);
     margin-top: var(--space-4);
+  }
+
+  .about__founder-link {
+    color: var(--text);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--accent) 40%, transparent);
+    text-underline-offset: 0.2em;
+    transition: color var(--dur) var(--ease);
+  }
+
+  .about__founder-link:hover {
+    color: var(--accent);
+  }
+
+  .about__founder-link:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 2px;
   }
 
   .about__services {
