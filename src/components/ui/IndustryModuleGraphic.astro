@@ -1,0 +1,140 @@
+---
+import type { IndustryModuleKind } from '../../data/site';
+
+interface Props {
+  kind: IndustryModuleKind;
+}
+
+const { kind } = Astro.props;
+const cols = [0, 1, 2, 3, 4];
+const rows = [0, 1, 2, 3];
+---
+
+<svg class="module-graphic" viewBox="0 0 96 72" aria-hidden="true" focusable="false">
+  {kind === 'assistant' && (
+    <g>
+      <path class="s" d="M24 14 H44 V36 H60 M24 36 H60 M24 58 H44 V36" />
+      <rect class="s" x="2" y="8" width="22" height="12" rx="2" />
+      <rect class="s" x="2" y="30" width="22" height="12" rx="2" />
+      <rect class="s" x="2" y="52" width="22" height="12" rx="2" />
+      <rect class="s s--strong" x="60" y="22" width="32" height="28" rx="3" />
+      <path class="s" d="M68 33 H84 M68 40 H78" />
+    </g>
+  )}
+  {kind === 'booking' && (
+    <g>
+      {rows.map((r) => cols.map((c) => (
+        <rect
+          class={r === 1 && c === 3 ? 'f' : 's'}
+          x={4 + c * 18}
+          y={6 + r * 16}
+          width="14"
+          height="12"
+          rx="1.5"
+        />
+      )))}
+    </g>
+  )}
+  {kind === 'enquiry' && (
+    <g>
+      <path class="s" d="M4 14 H34 M4 26 H26 M4 38 H38 M4 50 H22 M4 62 H32" />
+      <path class="s" d="M38 14 L50 38 M38 26 L50 38 M42 38 H50 M38 50 L50 38 M34 62 L50 38" />
+      <circle class="f" cx="50" cy="38" r="2.5" />
+      <path class="s" d="M52 38 H60" />
+      <rect class="s s--strong" x="60" y="24" width="32" height="26" rx="3" />
+      <path class="s" d="M66 33 H86 M66 41 H78" />
+    </g>
+  )}
+  {kind === 'website' && (
+    <g>
+      <rect class="s" x="4" y="6" width="88" height="60" rx="3" />
+      <path class="s" d="M4 18 H92" />
+      <circle class="f" cx="11" cy="12" r="1.5" />
+      <circle class="f" cx="17" cy="12" r="1.5" />
+      <circle class="f" cx="23" cy="12" r="1.5" />
+      <rect class="s" x="12" y="26" width="34" height="30" rx="1.5" />
+      <path class="s" d="M54 28 H84 M54 36 H78 M54 44 H84 M54 52 H70" />
+    </g>
+  )}
+  {kind === 'calendar' && (
+    <g>
+      <path class="s" d="M4 6 V66 M4 66 H92" />
+      <rect class="f" x="10" y="12" width="34" height="9" rx="1.5" />
+      <rect class="f" x="58" y="12" width="26" height="9" rx="1.5" />
+      <rect class="f" x="26" y="32" width="30" height="9" rx="1.5" />
+      <rect class="s s--dash" x="62" y="32" width="24" height="9" rx="1.5" />
+      <rect class="f" x="10" y="52" width="20" height="9" rx="1.5" />
+      <rect class="f" x="40" y="52" width="36" height="9" rx="1.5" />
+    </g>
+  )}
+  {kind === 'reminder' && (
+    <g>
+      <circle class="s" cx="18" cy="36" r="13" />
+      <path class="s" d="M18 28 V36 L24 40" />
+      <path class="s s--dash" d="M33 36 H48" />
+      <path class="s" d="M44 32 L48 36 L44 40" />
+      <path class="s" d="M54 22 H92 V50 H70 L62 58 V50 H54 Z" />
+      <path class="s" d="M60 31 H86 M60 40 H76" />
+    </g>
+  )}
+  {kind === 'rebook' && (
+    <g>
+      <path class="s" d="M48 10 A26 26 0 1 1 22 36" />
+      <path class="s" d="M16 30 L22 38 L30 32" />
+      <circle class="f" cx="48" cy="10" r="3" />
+      <circle class="f" cx="74" cy="36" r="3" />
+      <circle class="f" cx="48" cy="62" r="3" />
+      <path class="s" d="M40 32 H56 M40 40 H52" />
+    </g>
+  )}
+  {kind === 'joined' && (
+    <g>
+      <rect class="s" x="3" y="8" width="34" height="56" rx="3" />
+      <path class="s" d="M10 20 H30 M10 30 H26 M10 40 H30 M10 50 H22" />
+      <rect class="s" x="59" y="8" width="34" height="56" rx="3" />
+      <path class="s" d="M66 20 H86 M66 30 H80 M66 40 H86 M66 50 H76" />
+      <path class="s" d="M37 36 H59" />
+      <circle class="f" cx="48" cy="36" r="3" />
+    </g>
+  )}
+  {kind === 'deposit' && (
+    <g>
+      <rect class="s" x="4" y="14" width="64" height="44" rx="3" />
+      <path class="s" d="M4 26 H68 M12 46 H32" />
+      <circle class="s s--strong" cx="74" cy="46" r="13" />
+      <path class="s" d="M68 46 L73 51 L81 41" />
+    </g>
+  )}
+</svg>
+
+<style>
+  .module-graphic {
+    --stroke: color-mix(in srgb, var(--muted) 70%, transparent);
+    --fill: color-mix(in srgb, var(--muted) 45%, transparent);
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  .s {
+    fill: none;
+    stroke: var(--stroke);
+    stroke-width: 1;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .s--strong {
+    stroke: var(--muted);
+  }
+
+  .s--dash {
+    stroke-dasharray: 3 2;
+  }
+
+  .f {
+    fill: var(--fill);
+    stroke: none;
+  }
+</style>

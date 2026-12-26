@@ -15,6 +15,9 @@ export async function getStaticPaths() {
   const serviceIds = new Set(site.services.map((s) => s.id));
 
   return site.services.map((service) => {
+    const industries = site.industries
+      .filter((i) => i.serviceIds.includes(service.id))
+      .map((i) => ({ slug: i.slug, label: i.label }));
     const proof = service.proof.map((id) => {
       const entry = workById.get(id);
       if (!entry) throw new Error(`Service "${service.id}" has unknown proof id: ${id}`);
@@ -29,12 +32,12 @@ export async function getStaticPaths() {
     });
     return {
       params: { slug: service.id },
-      props: { service, proof, related },
+      props: { service, proof, related, industries },
     };
   });
 }
 
-const { service, proof, related } = Astro.props;
+const { service, proof, related, industries } = Astro.props;
 
 const pageUrl = absoluteUrl(`/services/${service.id}/`);
 const crumbs = [
@@ -91,6 +94,16 @@ const jsonLd = [faqNode(pageUrl, service.faqs)];
         ))}
       </ul>
     </PageSection>
+
+    {industries.length > 0 && (
+      <PageSection id="industries" heading={servicePage.industriesHeading}>
+        <ul>
+          {industries.map((i) => (
+            <li><a class="text-link" href={`/for/${i.slug}/`}>{i.label}</a></li>
+          ))}
+        </ul>
+      </PageSection>
+    )}
 
     <CtaLink href={servicePage.cta.href} label={servicePage.cta.label} />
   </PageShell>

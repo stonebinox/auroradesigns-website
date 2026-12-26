@@ -1,0 +1,236 @@
+---
+import type { IndustryHeroGraphic } from '../../data/site';
+
+interface Props {
+  graphic: IndustryHeroGraphic;
+  idPrefix: string;
+  exampleLabel: string;
+  toolsLabel: string;
+}
+
+const { graphic, idPrefix, exampleLabel, toolsLabel } = Astro.props;
+
+const CHAR = 0.6;
+const LINE = 17;
+const CARD_FS = 11.5;
+const bareNumber = /^\d[\d.,]*$/;
+
+function greedy(words: string[], max: number): string[] {
+  const lines: string[] = [];
+  let cur: string[] = [];
+  for (const word of words) {
+    const next = [...cur, word].join(' ');
+    if (next.length > max && cur.length) {
+      const carry = cur.length > 1 && bareNumber.test(cur[cur.length - 1]) ? cur.pop() : undefined;
+      lines.push(cur.join(' '));
+      cur = carry ? [carry, word] : [word];
+    } else {
+      cur.push(word);
+    }
+  }
+  if (cur.length) lines.push(cur.join(' '));
+  return lines;
+}
+
+function wrap(text: string, width: number, fs: number): string[] {
+  const words = text.split(' ');
+  const max = Math.max(8, Math.floor(width / (fs * CHAR)) - 1);
+  const target = greedy(words, max).length;
+  const floor = Math.max(...words.map((w) => w.length));
+  for (let m = floor; m < max; m++) {
+    const lines = greedy(words, m);
+    if (lines.length === target && lines.every((l) => l.length <= max)) return lines;
+  }
+  return greedy(words, max);
+}
+
+function cardLayout(width: number) {
+  const inner = width - 32;
+  const q = wrap(graphic.question, inner, CARD_FS);
+  const a = wrap(graphic.answer, inner, CARD_FS);
+  const qY = 48;
+  const ruleY = qY + (q.length - 1) * LINE + 12;
+  const aY = ruleY + 22;
+  const height = aY + (a.length - 1) * LINE + 18;
+  return { q, a, qY, ruleY, aY, height };
+}
+
+const toolH = 56;
+const D = { w: 880, toolW: 210, trunk: 265, asX: 320, asW: 180, cardX: 610, cardW: 270 };
+const deskCard = cardLayout(D.cardW);
+const deskCardY = 120 - deskCard.height / 2;
+const deskToolY = [16, 92, 168];
+
+const M = { w: 340, pad: 12, toolH: 52, toolGap: 12, head: 34, asH: 56, gap: 20 };
+const mobToolY = [0, 1, 2].map((i) => M.head + i * (M.toolH + M.toolGap));
+const mobGroupH = M.head + 3 * M.toolH + 2 * M.toolGap + M.pad;
+const mobAssistY = mobGroupH + M.gap;
+const mobCardY = mobAssistY + M.asH + M.gap;
+const mobMid = M.w / 2;
+const mobCard = cardLayout(M.w);
+const mobHeight = mobCardY + mobCard.height;
+const asMid = D.asX + D.asW / 2;
+
+const ids = {
+  dTitle: `${idPrefix}-hero-d-title`,
+  dDesc: `${idPrefix}-hero-d-desc`,
+  mTitle: `${idPrefix}-hero-m-title`,
+  mDesc: `${idPrefix}-hero-m-desc`,
+};
+---
+
+<figure class="hero-graphic">
+  <svg
+    class="hero-graphic__svg hero-graphic__svg--desktop"
+    viewBox={`-1 -1 ${D.w + 2} 242`}
+    role="img"
+    aria-labelledby={`${ids.dTitle} ${ids.dDesc}`}
+  >
+    <title id={ids.dTitle}>{graphic.title}</title>
+    <desc id={ids.dDesc}>{graphic.desc}</desc>
+    {graphic.tools.map((tool, i) => (
+      <g>
+        <path class="line" d={`M${D.toolW} ${deskToolY[i] + toolH / 2} H${D.trunk} V120 H${D.asX}`} />
+        <rect class="node" x="0" y={deskToolY[i]} width={D.toolW} height={toolH} rx="4" />
+        <text class="name" x="16" y={deskToolY[i] + 24}>{tool.name}</text>
+        <text class="detail" x="16" y={deskToolY[i] + 41}>{tool.detail}</text>
+      </g>
+    ))}
+    <path class="line" d={`M${D.asX + D.asW} 120 H${D.cardX}`} />
+    <circle class="dot" cx={D.cardX} cy="120" r="2.5" />
+    <rect class="node node--assistant" x={D.asX} y="84" width={D.asW} height="72" rx="4" />
+    <text class="name name--center" x={asMid} y="116">{graphic.assistant.name}</text>
+    <text class="detail detail--center" x={asMid} y="134">{graphic.assistant.detail}</text>
+    <rect class="card" x={D.cardX} y={deskCardY} width={D.cardW} height={deskCard.height} rx="4" />
+    <text class="label" x={D.cardX + 16} y={deskCardY + 26}>{exampleLabel}</text>
+    {deskCard.q.map((l, i) => (
+      <text class="detail q" x={D.cardX + 16} y={deskCardY + deskCard.qY + i * LINE}>{l}</text>
+    ))}
+    <path class="rule" d={`M${D.cardX + 16} ${deskCardY + deskCard.ruleY} H${D.cardX + D.cardW - 16}`} />
+    {deskCard.a.map((l, i) => (
+      <text class="card-text" x={D.cardX + 16} y={deskCardY + deskCard.aY + i * LINE}>{l}</text>
+    ))}
+  </svg>
+
+  <svg
+    class="hero-graphic__svg hero-graphic__svg--mobile"
+    viewBox={`-1 -1 ${M.w + 2} ${mobHeight + 2}`}
+    role="img"
+    aria-labelledby={`${ids.mTitle} ${ids.mDesc}`}
+  >
+    <title id={ids.mTitle}>{graphic.title}</title>
+    <desc id={ids.mDesc}>{graphic.desc}</desc>
+    <rect class="group" x="0" y="0" width={M.w} height={mobGroupH} rx="4" />
+    <text class="label" x={M.pad + 4} y="21">{toolsLabel}</text>
+    {graphic.tools.map((tool, i) => (
+      <g>
+        <rect class="node" x={M.pad} y={mobToolY[i]} width={M.w - 2 * M.pad} height={M.toolH} rx="4" />
+        <text class="name" x={M.pad + 16} y={mobToolY[i] + 22}>{tool.name}</text>
+        <text class="detail" x={M.pad + 16} y={mobToolY[i] + 39}>{tool.detail}</text>
+      </g>
+    ))}
+    <path class="line" d={`M${mobMid} ${mobGroupH} V${mobAssistY}`} />
+    <rect class="node node--assistant" x="0" y={mobAssistY} width={M.w} height={M.asH} rx="4" />
+    <text class="name" x="16" y={mobAssistY + 24}>{graphic.assistant.name}</text>
+    <text class="detail" x="16" y={mobAssistY + 41}>{graphic.assistant.detail}</text>
+    <path class="line" d={`M${mobMid} ${mobAssistY + M.asH} V${mobCardY}`} />
+    <circle class="dot" cx={mobMid} cy={mobCardY} r="2.5" />
+    <rect class="card" x="0" y={mobCardY} width={M.w} height={mobCard.height} rx="4" />
+    <text class="label" x="16" y={mobCardY + 26}>{exampleLabel}</text>
+    {mobCard.q.map((l, i) => (
+      <text class="detail q" x="16" y={mobCardY + mobCard.qY + i * LINE}>{l}</text>
+    ))}
+    <path class="rule" d={`M16 ${mobCardY + mobCard.ruleY} H${M.w - 16}`} />
+    {mobCard.a.map((l, i) => (
+      <text class="card-text" x="16" y={mobCardY + mobCard.aY + i * LINE}>{l}</text>
+    ))}
+  </svg>
+</figure>
+
+<style>
+  .hero-graphic {
+    --line-opacity: 0.5;
+    margin: 0 0 var(--space-8);
+  }
+
+  .hero-graphic__svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    font-family: var(--font-mono);
+  }
+
+  .hero-graphic__svg--desktop {
+    display: none;
+  }
+
+  .hero-graphic__svg--mobile {
+    max-width: 26rem;
+  }
+
+  @media (min-width: 1024px) {
+    .hero-graphic__svg--desktop {
+      display: block;
+    }
+
+    .hero-graphic__svg--mobile {
+      display: none;
+    }
+  }
+
+  .group {
+    fill: none;
+    stroke: var(--border);
+    stroke-width: 1;
+    stroke-dasharray: 4 3;
+  }
+
+  .node,
+  .card {
+    fill: var(--surface);
+    stroke: var(--border);
+    stroke-width: 1;
+  }
+
+  .node--assistant {
+    stroke: var(--accent);
+  }
+
+  .line,
+  .rule {
+    fill: none;
+    stroke: var(--muted);
+    stroke-opacity: var(--line-opacity);
+    stroke-width: 1;
+  }
+
+  .dot {
+    fill: var(--muted);
+    fill-opacity: var(--line-opacity);
+  }
+
+  .name {
+    fill: var(--text);
+    font-size: 13px;
+  }
+
+  .detail,
+  .label {
+    fill: var(--muted);
+    font-size: 10.5px;
+  }
+
+  .detail.q {
+    font-size: 11.5px;
+  }
+
+  .card-text {
+    fill: var(--text);
+    font-size: 11.5px;
+  }
+
+  .name--center,
+  .detail--center {
+    text-anchor: middle;
+  }
+</style>

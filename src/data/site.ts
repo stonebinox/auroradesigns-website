@@ -16,6 +16,62 @@ export interface Service {
   faqs: Faq[];
 }
 
+export interface IndustryDemo {
+  src: string;
+  poster: string;
+  caption: string;
+  transcript: string;
+  captionsSrc?: string;
+}
+
+export type IndustryModuleKind =
+  | 'assistant'
+  | 'booking'
+  | 'enquiry'
+  | 'website'
+  | 'calendar'
+  | 'reminder'
+  | 'rebook'
+  | 'joined'
+  | 'deposit';
+
+export interface IndustryGraphicNode {
+  name: string;
+  detail: string;
+}
+
+export interface IndustryHeroGraphic {
+  title: string;
+  desc: string;
+  tools: [IndustryGraphicNode, IndustryGraphicNode, IndustryGraphicNode];
+  assistant: IndustryGraphicNode;
+  question: string;
+  answer: string;
+}
+
+export interface IndustryExample {
+  question: string;
+  answer: string;
+}
+
+export interface IndustryPage {
+  slug: string;
+  label: string;
+  metaTitle: string;
+  heading: string;
+  answer: string;
+  problems: string[];
+  modules: { name: string; text: string; kind: IndustryModuleKind }[];
+  heroGraphic: IndustryHeroGraphic;
+  example: IndustryExample;
+  proof: { caseStudyId: string; text: string; linkLabel: string };
+  demo?: IndustryDemo;
+  startSteps: string[];
+  faqs: Faq[];
+  serviceIds: string[];
+  cta: string;
+}
+
 export interface SiteData {
   brand: string;
   legalName: string;
@@ -44,6 +100,7 @@ export interface SiteData {
   sameAs: string[];
   knowsAbout: string[];
   services: Service[];
+  industries: IndustryPage[];
   faqs: Faq[];
   keyPages: { label: string; path: string; description: string }[];
 }
@@ -223,6 +280,357 @@ const services: Service[] = [
     },
 ];
 
+const industries: IndustryPage[] = [
+  {
+    slug: 'studios',
+    label: 'Studios',
+    metaTitle: 'Booking platforms and AI ops assistants for boutique studios',
+    heading: 'Booking and AI operations for boutique studios',
+    answer: `Aurora Designs builds booking platforms and AI operations assistants for Pilates, yoga, boxing and fitness studios. We can build your booking and membership system from scratch, or add an assistant on top of the tool you already use, so the owner can ask "who is about to lapse?" and get an answer in seconds. We are based in Bangalore, India, and work with studios in India and abroad.`,
+    problems: [
+      `Bookings arrive by Instagram DM, WhatsApp and phone, and someone copies them into a calendar.`,
+      `Class packs and renewals live in a spreadsheet, or in one person's head.`,
+      `You opened a second location, and now nobody sees both studios in one place.`,
+      `You pay for a booking app, but getting a simple answer still means exporting a report.`,
+      `Trial clients come in, and nobody follows up.`,
+      `Instructor cover is sorted in a group chat at 6am.`,
+    ],
+    modules: [
+      {
+        name: 'An ops assistant on your current booking tool.',
+        kind: 'assistant',
+        text: `Ask in plain words: "What does today look like?", "Who has not booked for two weeks?", "Which morning classes are half empty?" It reads your data and answers. Any change needs your confirmation. We connect where your booking tool's API allows.`,
+      },
+      {
+        name: 'A booking and membership platform.',
+        kind: 'booking',
+        text: `Classes, private sessions, trials, packs, memberships, payments, waitlists and WhatsApp reminders, built around how your studio works.`,
+      },
+      {
+        name: 'An enquiry and trial follow-up flow.',
+        kind: 'enquiry',
+        text: `Every trial request gets a reply, a booked class and a follow-up, from Instagram, WhatsApp or your website.`,
+      },
+      {
+        name: 'A website that brings in members.',
+        kind: 'website',
+        text: `Fast, easy to edit, with booking built in and pages that Google and AI assistants can read.`,
+      },
+    ],
+    heroGraphic: {
+      title: 'How the assistant connects to your tools',
+      desc: `A diagram. A group labelled Your tools holds three tools you already use, a booking tool with the class schedule, WhatsApp with member messages and a spreadsheet with memberships and renewals, feed one ops assistant that sits on top of them. The assistant answers the owner. Example, fictional data: asked who renews this week, it answers that 4 renewals are due and 2 members have not visited in 10 days.`,
+      tools: [
+        { name: 'Booking tool', detail: 'class schedule' },
+        { name: 'WhatsApp', detail: 'member messages' },
+        { name: 'Spreadsheet', detail: 'memberships, renewals' },
+      ],
+      assistant: { name: 'Ops assistant', detail: 'on top of your tools' },
+      question: 'Who renews this week?',
+      answer: '4 renewals due. 2 have not visited in 10 days.',
+    },
+    example: {
+      question: 'Which trial clients have not booked a class yet?',
+      answer: '5 trials in the last 14 days. 3 have had no follow-up message.',
+    },
+    proof: {
+      caseStudyId: 'maison-de-medusa',
+      text: `Maison de Medusa, a luxury Reformer Pilates studio and European tea room in Bangalore, runs on a platform we built: the website, bookings, memberships, instructor schedules and an AI assistant the team uses in plain chat. One admin, working with the assistant, manages 90+ members, four instructors and a six-person cafe team.`,
+      linkLabel: 'Read the Maison de Medusa case study',
+    },
+    startSteps: [
+      `A short call about how your studio runs today.`,
+      `We pick the one thing that costs you the most time.`,
+      `We build that first, usually in a few weeks, and your team uses it before we build the next part.`,
+    ],
+    faqs: [
+      {
+        q: 'Do we have to replace our booking software?',
+        a: `No. Most studios start with an assistant on top of the tool they already use. We replace a system only when it holds you back.`,
+      },
+      {
+        q: 'Which booking tools can you connect to?',
+        a: `We connect where the tool offers an API or a data export. We check access for your tool before we commit to anything.`,
+      },
+      {
+        q: 'Can the assistant change bookings or memberships?',
+        a: `Only if you want it to. By default it reads. Any change shows a preview first and needs your confirmation.`,
+      },
+      {
+        q: 'Is this only for large studios?',
+        a: `No. It helps most when one or two people run everything, or when you open a second location.`,
+      },
+      {
+        q: 'Where is our member data stored?',
+        a: `In your own systems. We do not copy your member data into ours. Where the law needs a data processing agreement, we sign one.`,
+      },
+    ],
+    serviceIds: ['ai-agents-mcp', 'ai-workflow-rebuilds'],
+    cta: 'Tell us how your studio runs today.',
+  },
+  {
+    slug: 'venues-and-hotels',
+    label: 'Venues and hotels',
+    metaTitle: 'Wedding and event enquiry agents for venues and hotels',
+    heading: 'Enquiry handling and AI operations for venues and boutique hotels',
+    answer: `Aurora Designs builds enquiry agents and AI operations assistants for wedding venues, event spaces and boutique hotel groups. Enquiries from your website, WhatsApp, Instagram and email land in one place, get a fast reply, a booked site visit and follow-ups, and the owner can ask which dates are held and which leads are going cold. We work on top of your current booking engine and CRM. We are based in Bangalore, India.`,
+    problems: [
+      `Wedding enquiries come in by phone, WhatsApp, Instagram, a website form and marketplace listings.`,
+      `Each property has its own inbox, and nobody sees the whole pipeline.`,
+      `A couple asks about a date, and someone has to check three places to answer.`,
+      `Quotes go out, and follow-ups depend on who remembers.`,
+      `You cannot tell which marketing channel brings the weddings that actually book.`,
+      `The booking engine handles rooms well, but groups, retreats and events still run on email.`,
+    ],
+    modules: [
+      {
+        name: 'An enquiry agent.',
+        kind: 'enquiry',
+        text: `It replies at once, asks the right questions (date, guest count, budget, property), books the site visit or call, routes the lead to the right person and chases follow-ups. A person approves anything that matters.`,
+      },
+      {
+        name: 'A date and space calendar.',
+        kind: 'calendar',
+        text: `Holds, confirmed events and open dates across halls, lawns and rooms, in one view.`,
+      },
+      {
+        name: 'An ops assistant for owners.',
+        kind: 'assistant',
+        text: `Ask "which enquiries are waiting for a quote?", "what is still open in February for 500 guests?" or "where did last quarter's weddings come from?" It reads your CRM, booking engine and calendar. We connect where each tool's API allows.`,
+      },
+      {
+        name: 'Retreat and event booking.',
+        kind: 'deposit',
+        text: `Deposits and confirmations for the things your room booking engine does not cover.`,
+      },
+    ],
+    heroGraphic: {
+      title: 'How the assistant connects to your tools',
+      desc: `A diagram. A group labelled Your tools holds three tools you already use, an enquiry inbox for web forms and email, a calendar with date holds and a quote sheet with pricing and proposals, feed one venue assistant that sits on top of them. The assistant answers the owner. Example, fictional data: asked which February dates are on hold, it answers that there are 3 holds for 500 or more guests and 1 quote unanswered for 6 days.`,
+      tools: [
+        { name: 'Enquiry inbox', detail: 'web forms, email' },
+        { name: 'Calendar', detail: 'date holds' },
+        { name: 'Quote sheet', detail: 'pricing, proposals' },
+      ],
+      assistant: { name: 'Venue assistant', detail: 'on top of your tools' },
+      question: 'Which February dates are on hold?',
+      answer: '3 holds for 500+ guests. 1 quote unanswered for 6 days.',
+    },
+    example: {
+      question: 'Which channel brought the weddings that booked?',
+      answer: 'Of 9 weddings booked last quarter, 5 came from referrals and 4 from the website form.',
+    },
+    proof: {
+      caseStudyId: 'maison-de-medusa',
+      text: `We built the same kind of system for a boutique wellness studio in Bangalore: bookings, operations and an AI assistant the team runs in plain chat. The venue version applies the same approach to enquiries, dates and events.`,
+      linkLabel: 'Read the case study',
+    },
+    startSteps: [
+      `A short call about where your enquiries come from and how they are handled today.`,
+      `We connect one channel and one property first.`,
+      `We measure reply time and site visits booked, then add the next channel.`,
+    ],
+    faqs: [
+      {
+        q: 'We already use a CRM. Do we need to replace it?',
+        a: `No. The agent and the assistant work on top of the CRM and booking engine you have, where their APIs allow.`,
+      },
+      {
+        q: 'Will the agent reply to couples without us?',
+        a: `It sends fast first replies and booking links. Quotes, prices and anything sensitive go to a person to approve.`,
+      },
+      {
+        q: 'Can it handle several properties?',
+        a: `Yes. Each enquiry is routed to the right property and person, and owners see all properties in one view.`,
+      },
+      {
+        q: 'Does it work with WhatsApp?',
+        a: `Yes, through the official WhatsApp Business platform.`,
+      },
+      {
+        q: 'Where is guest data stored?',
+        a: `In your own systems. Where the law needs a data processing agreement, we sign one.`,
+      },
+    ],
+    serviceIds: ['ai-agents-mcp', 'ai-workflow-rebuilds', 'systems-architecture'],
+    cta: 'Tell us how enquiries reach you today.',
+  },
+  {
+    slug: 'clinics',
+    label: 'Clinics',
+    metaTitle: 'Booking and AI ops assistants for physio clinics',
+    heading: 'Booking and AI operations for physio and allied-health clinics',
+    answer: `Aurora Designs builds booking flows and AI operations assistants for physiotherapy and allied-health clinics, including clinics that also run Pilates classes. The owner can ask "which patients have no next appointment?" or "where are the gaps this week?" across every location, and the front desk gets reminders drafted for them. We work on top of your practice software and handle only booking and scheduling data unless you ask for more. We are based in Bangalore, India.`,
+    problems: [
+      `Appointments, classes and memberships live in two or three different systems.`,
+      `Each location has its own account, and nobody sees the whole practice.`,
+      `Patients drop off part-way through a treatment plan, and nobody notices.`,
+      `No-shows cost you slots every week.`,
+      `The front desk spends the day on the phone.`,
+      `Prices and timetables differ between your website and your booking pages.`,
+    ],
+    modules: [
+      {
+        name: 'An ops assistant across your locations.',
+        kind: 'assistant',
+        text: `Ask in plain words about utilisation, gaps, no-shows and patients without a next appointment. It reads booking and scheduling data from your practice software, where its API allows.`,
+      },
+      {
+        name: 'Follow-up and reminder flows.',
+        kind: 'reminder',
+        text: `Drafted reminders for patients who have drifted, sent by your front desk on WhatsApp, SMS or email.`,
+      },
+      {
+        name: 'Joined-up booking for appointments and classes.',
+        kind: 'joined',
+        text: `One place for patients to book physio, massage and clinical Pilates.`,
+      },
+      {
+        name: 'A clinic website',
+        kind: 'website',
+        text: `with correct locations, timetables and prices, and booking built in.`,
+      },
+    ],
+    heroGraphic: {
+      title: 'How the assistant connects to your tools',
+      desc: `A diagram. A group labelled Your tools holds three tools you already use, a practice system with appointments, treatment plans with sessions booked against planned, and reminders by SMS and WhatsApp, feed one clinic assistant that sits on top of them. The assistant answers the owner. Example, fictional data: asked who is mid-plan with no next visit, it answers 7 patients, 3 of them at the north clinic.`,
+      tools: [
+        { name: 'Practice system', detail: 'appointments' },
+        { name: 'Treatment plans', detail: 'sessions booked vs planned' },
+        { name: 'Reminders', detail: 'SMS, WhatsApp' },
+      ],
+      assistant: { name: 'Clinic assistant', detail: 'on top of your tools' },
+      question: 'Who is mid-plan with no next visit?',
+      answer: '7 patients. 3 at the north clinic.',
+    },
+    example: {
+      question: 'How many no-shows did we have this week?',
+      answer: '11 across three locations. Tuesday mornings had the most, with 4.',
+    },
+    proof: {
+      caseStudyId: 'maison-de-medusa',
+      text: `We built a booking platform and an AI operations assistant for a boutique wellness studio in Bangalore. The clinic version applies the same approach to appointments, treatment plans and classes.`,
+      linkLabel: 'Read the case study',
+    },
+    startSteps: [
+      `A short call about your locations, your software and your biggest leak (no-shows, drop-offs or admin time).`,
+      `We connect one location first, with booking data only.`,
+      `You see the answers in your first weeks, then we add the rest.`,
+    ],
+    faqs: [
+      {
+        q: 'Do you access clinical notes?',
+        a: `No. We work with booking and scheduling data. Clinical records stay in your practice software.`,
+      },
+      {
+        q: 'Do we have to change our practice software?',
+        a: `No. We work on top of it, where its API allows.`,
+      },
+      {
+        q: 'How do you handle patient privacy?',
+        a: `Data stays in your systems and in the region the law requires. We sign a data processing agreement and agree where any data is hosted before we start.`,
+      },
+      {
+        q: 'Can it send messages to patients by itself?',
+        a: `By default it drafts and your team sends. Automatic reminders are switched on only if you choose.`,
+      },
+      {
+        q: 'We run Pilates classes too. Does that work?',
+        a: `Yes. Classes and appointments can sit in one view and, if you want, one booking flow.`,
+      },
+    ],
+    serviceIds: ['ai-agents-mcp', 'ai-workflow-rebuilds'],
+    cta: 'Tell us how your clinic runs today.',
+  },
+  {
+    slug: 'salons',
+    label: 'Salons',
+    metaTitle: 'Booking and AI ops assistants for salons and beauty brands',
+    heading: 'Booking and AI operations for salons and beauty brands',
+    answer: `Aurora Designs builds booking flows and AI operations assistants for salons, beauty and aesthetics brands. Clients book consultations and appointments online instead of by phone, and the owner can ask which clients are due back, which stylists are fully booked and how each location is doing, across every salon. We work on top of your current salon software and shop. We are based in Bangalore, India.`,
+    problems: [
+      `"Call the salon to book" is still the main booking route.`,
+      `Each salon has its own phone number, and nobody sees the whole diary.`,
+      `Consultations happen in person, and the notes stay on paper.`,
+      `Regular clients drift away, and nobody notices until they are gone.`,
+      `Your products sell online, but the salon and the shop do not know about each other.`,
+      `You are opening new locations faster than the systems can keep up.`,
+    ],
+    modules: [
+      {
+        name: 'Online booking with consultation intake.',
+        kind: 'booking',
+        text: `Clients book the service and answer the consultation questions before they arrive, with reminders on WhatsApp.`,
+      },
+      {
+        name: 'Client return and rebooking flows.',
+        kind: 'rebook',
+        text: `The owner sees who is due back, and the team gets drafted messages to send.`,
+      },
+      {
+        name: 'An ops assistant across your salons.',
+        kind: 'assistant',
+        text: `Ask about bookings, stylist utilisation, repeat visits and product sales by location. It reads your salon software and shop, where their APIs allow.`,
+      },
+      {
+        name: 'Salon and shop joined up.',
+        kind: 'joined',
+        text: `Service history and product reorders in one view.`,
+      },
+    ],
+    heroGraphic: {
+      title: 'How the assistant connects to your tools',
+      desc: `A diagram. A group labelled Your tools holds three tools you already use, a booking tool with chairs and stylists, WhatsApp with client messages and a till with retail and payments, feed one salon assistant that sits on top of them. The assistant answers the owner. Example, fictional data: asked which stylists have gaps tomorrow, it answers 2 stylists and 5 open slots after 2pm.`,
+      tools: [
+        { name: 'Booking tool', detail: 'chairs, stylists' },
+        { name: 'WhatsApp', detail: 'client messages' },
+        { name: 'Till', detail: 'retail, payments' },
+      ],
+      assistant: { name: 'Salon assistant', detail: 'on top of your tools' },
+      question: 'Which stylists have gaps tomorrow?',
+      answer: '2 stylists, 5 open slots after 2pm.',
+    },
+    example: {
+      question: 'Which regular clients are due back?',
+      answer: '14 clients have not rebooked in 8 weeks. 6 of them usually visit monthly.',
+    },
+    proof: {
+      caseStudyId: 'maison-de-medusa',
+      text: `We built a booking platform and an AI operations assistant for a boutique wellness studio in Bangalore. The salon version applies the same approach to appointments, consultations and repeat visits.`,
+      linkLabel: 'Read the case study',
+    },
+    startSteps: [
+      `A short call about how bookings and consultations work today.`,
+      `We start with one salon or one service line.`,
+      `We roll out to the other locations once the team is happy with it.`,
+    ],
+    faqs: [
+      {
+        q: 'We already use a salon booking app. Do we need to switch?',
+        a: `No. We work on top of it where its API allows, and fill the gaps around it.`,
+      },
+      {
+        q: 'Can clients book consultations online?',
+        a: `Yes, with intake questions before the visit, so the stylist is prepared.`,
+      },
+      {
+        q: 'Does it work across franchise or partner salons?',
+        a: `Yes. Each salon keeps its own view, and the brand sees all of them.`,
+      },
+      {
+        q: 'Can it connect to our online shop?',
+        a: `Where the shop's API allows, yes. That links service history to product reorders.`,
+      },
+      {
+        q: 'Where is client data stored?',
+        a: `In your own systems. Where the law needs a data processing agreement, we sign one.`,
+      },
+    ],
+    serviceIds: ['ai-agents-mcp', 'ai-workflow-rebuilds'],
+    cta: 'Tell us how your salons take bookings today.',
+  },
+];
+
 export const site: SiteData = {
   brand: 'Aurora Designs',
   legalName: 'Aurora Designs LLP',
@@ -267,6 +675,7 @@ export const site: SiteData = {
     'Engineering knowledge bases',
   ],
   services,
+  industries,
   faqs: [
     { q: 'What does Aurora Designs do?', a: entity },
     {
@@ -317,6 +726,11 @@ export const site: SiteData = {
       label: s.name,
       path: `/services/${s.id}/`,
       description: s.description,
+    })),
+    ...industries.map((i) => ({
+      label: `For ${i.label.toLowerCase()}`,
+      path: `/for/${i.slug}/`,
+      description: i.metaTitle,
     })),
     {
       label: 'Selected work',

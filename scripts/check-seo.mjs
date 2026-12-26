@@ -71,7 +71,8 @@ const noindexed = new Set();
 for (const file of htmlFiles) {
   const f = rel(file);
   const html = read(file);
-  const ts = elements(html, 'title');
+  const head = (html.match(/<head[\s\S]*?<\/head>/i) || [html])[0];
+  const ts = elements(head, 'title');
   if (ts.length !== 1 || !ts[0]) fail(f, `expected exactly one non-empty <title>, found ${ts.length}`);
   const h1s = elements(html, 'h1');
   if (h1s.length !== 1 || !h1s[0]) fail(f, `expected exactly one non-empty <h1>, found ${h1s.length}`);
@@ -126,6 +127,42 @@ for (const file of htmlFiles) {
     fail(f, `Organization founder must include {"@id":"${PERSON_ID}"}`);
   }
 }
+const industryFiles = htmlFiles.filter((f) => /^\/for\/[^/]+\/$/.test(routeOf(f)));
+const industryRoutes = industryFiles.map(routeOf);
+if (!industryFiles.length) fail('for/', 'no industry pages found in dist');
+for (const file of industryFiles) {
+  const f = rel(file);
+  const html = read(file);
+  const ld = html.match(/<script\b[^>]*type\s*=\s*["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/i);
+  let graph = [];
+  try { graph = JSON.parse(ld[1])['@graph'] || []; } catch {}
+  const has = (t) => graph.filter((n) => [].concat(n?.['@type'] ?? []).includes(t));
+  for (const t of ['WebPage', 'BreadcrumbList']) {
+    if (has(t).length !== 1) fail(f, `expected exactly one ${t} node, found ${has(t).length}`);
+  }
+  const faqNodes = has('FAQPage');
+  if (faqNodes.length !== 1) { fail(f, `expected exactly one FAQPage node, found ${faqNodes.length}`); continue; }
+  const jsonFaqs = (faqNodes[0].mainEntity || []).map((q) => [q.name, q.acceptedAnswer?.text]);
+  const visible = [...html.matchAll(/<li\b[^>]*class="[^"]*\bfaq-item\b[^"]*"[^>]*>([\s\S]*?)<\/li>/gi)].map((m) => [
+    elements(m[1], 'h3')[0],
+    elements(m[1], 'p')[0],
+  ]);
+  if (!jsonFaqs.length) fail(f, 'FAQPage has no questions');
+  if (jsonFaqs.length !== visible.length) fail(f, `FAQPage has ${jsonFaqs.length} questions but the page shows ${visible.length}`);
+  jsonFaqs.forEach(([q, a], i) => {
+    if (!visible[i]) return;
+    if (textOf(String(q)) !== visible[i][0]) fail(f, `FAQ question ${i + 1} differs from visible text: "${q}"`);
+    if (textOf(String(a)) !== visible[i][1]) fail(f, `FAQ answer ${i + 1} differs from visible text: "${q}"`);
+  });
+}
+for (const file of htmlFiles) {
+  const footer = read(file).match(/<footer\b[\s\S]*?<\/footer>/i);
+  const hrefs = new Set(footer ? tags(footer[0], 'a').map((t) => attr(t, 'href')) : []);
+  for (const route of industryRoutes) {
+    if (!hrefs.has(route)) fail(rel(file), `footer does not link to industry page ${route}`);
+  }
+}
+
 for (const [label, map] of [['title', titles], ['meta description', descriptions]]) {
   for (const [v, list] of map) if (list.length > 1) fail(list.join(', '), `duplicate ${label} "${v}"`);
 }

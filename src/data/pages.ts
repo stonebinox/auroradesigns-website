@@ -4,8 +4,24 @@ export const servicePage = {
   proofHeading: 'Proof',
   faqHeading: 'Questions',
   relatedHeading: 'Related services',
+  industriesHeading: 'Who we help',
   cta: { label: 'Start an engagement', href: '/#contact' },
   caseStudyServicesHeading: 'Related services',
+};
+
+export const industryPage = {
+  problemsHeading: 'Sound familiar?',
+  modulesHeading: 'What we build',
+  proofHeading: 'Proof',
+  demoHeading: 'See it work',
+  demoTranscriptLabel: 'Transcript',
+  startHeading: 'How we start',
+  faqHeading: 'Questions',
+  relatedHeading: 'Related services',
+  ctaHeading: 'Talk to us',
+  ctaEmailLabel: 'Email us',
+  exampleLabel: 'Example, fictional data',
+  toolsLabel: 'Your tools',
 };
 
 export const aboutPage = {
@@ -31,6 +47,7 @@ export const homeLinks = {
 
 export const footerLinks = {
   heading: 'Explore',
+  industriesHeading: 'Who we help',
   extra: [
     { label: 'How we work', href: '/how-we-work/' },
     { label: 'FAQ', href: '/faq/' },

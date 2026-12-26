@@ -1,0 +1,51 @@
+---
+import type { IndustryExample } from '../../data/site';
+
+interface Props {
+  example: IndustryExample;
+  label: string;
+}
+
+const { example, label } = Astro.props;
+---
+
+<figure class="example">
+  <p class="example__label">{label}</p>
+  <p class="example__question">{example.question}</p>
+  <p class="example__answer">{example.answer}</p>
+</figure>
+
+<style>
+  .example {
+    margin: var(--space-6) 0 0;
+    padding: var(--space-4) var(--space-5);
+    background: var(--surface);
+    border: var(--border-width) solid var(--border);
+    border-radius: var(--radius);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .example .example__label {
+    font-family: var(--font-mono);
+    font-size: var(--fs-1);
+    letter-spacing: 0.04em;
+    color: var(--muted);
+  }
+
+  .example .example__question {
+    font-family: var(--font-mono);
+    font-size: var(--fs-2);
+    color: var(--muted);
+  }
+
+  .example .example__answer {
+    font-family: var(--font-mono);
+    font-size: var(--fs-2);
+    color: var(--text);
+    padding-top: var(--space-3);
+    border-top: var(--border-width) solid var(--border);
+    margin-top: 0;
+  }
+</style>

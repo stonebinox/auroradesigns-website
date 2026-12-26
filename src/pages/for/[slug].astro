@@ -1,0 +1,221 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageShell from '../../components/ui/PageShell.astro';
+import PageHeader from '../../components/ui/PageHeader.astro';
+import PageSection from '../../components/ui/PageSection.astro';
+import CtaLink from '../../components/ui/CtaLink.astro';
+import IndustryHeroGraphic from '../../components/ui/IndustryHeroGraphic.astro';
+import IndustryExampleCard from '../../components/ui/IndustryExampleCard.astro';
+import IndustryModuleGraphic from '../../components/ui/IndustryModuleGraphic.astro';
+import IndustryTimeline from '../../components/ui/IndustryTimeline.astro';
+import { site } from '../../data/site';
+import { industryPage } from '../../data/pages';
+import { absoluteUrl, faqNode } from '../../lib/seo';
+
+export async function getStaticPaths() {
+  const work = await getCollection('work');
+  const workById = new Map(work.map((w) => [w.id, w]));
+
+  return site.industries.map((industry) => {
+    const entry = workById.get(industry.proof.caseStudyId);
+    if (!entry) {
+      throw new Error(`Industry "${industry.slug}" has unknown case-study id: ${industry.proof.caseStudyId}`);
+    }
+    const services = industry.serviceIds.map((id) => {
+      const svc = site.services.find((s) => s.id === id);
+      if (!svc) throw new Error(`Industry "${industry.slug}" has unknown service id: ${id}`);
+      return { id: svc.id, name: svc.name };
+    });
+    return {
+      params: { slug: industry.slug },
+      props: { industry, caseStudyId: entry.id, services },
+    };
+  });
+}
+
+const { industry, caseStudyId, services } = Astro.props;
+
+const pageUrl = absoluteUrl(`/for/${industry.slug}/`);
+const crumbs = [
+  { name: site.brand, url: `${site.url}/` },
+  { name: industry.label, url: pageUrl },
+];
+const jsonLd = [faqNode(pageUrl, industry.faqs)];
+---
+
+<BaseLayout
+  title={industry.metaTitle}
+  description={industry.answer}
+  crumbs={crumbs}
+  jsonLd={jsonLd}
+>
+  <PageShell>
+    <PageHeader label={industry.label} title={industry.heading} answer={industry.answer} />
+
+    <IndustryHeroGraphic
+      graphic={industry.heroGraphic}
+      idPrefix={industry.slug}
+      exampleLabel={industryPage.exampleLabel}
+      toolsLabel={industryPage.toolsLabel}
+    />
+
+    <PageSection id="problems" heading={industryPage.problemsHeading}>
+      <ul>
+        {industry.problems.map((item) => <li>{item}</li>)}
+      </ul>
+      <IndustryExampleCard example={industry.example} label={industryPage.exampleLabel} />
+    </PageSection>
+
+    <PageSection id="modules" heading={industryPage.modulesHeading}>
+      <ul>
+        {industry.modules.map((m) => (
+          <li class="module">
+            <div class="module__graphic"><IndustryModuleGraphic kind={m.kind} /></div>
+            <div class="module__text"><strong class="module-name">{m.name}</strong> {m.text}</div>
+          </li>
+        ))}
+      </ul>
+    </PageSection>
+
+    <PageSection id="proof" heading={industryPage.proofHeading}>
+      <p>{industry.proof.text}</p>
+      <p><a class="text-link" href={`/work/${caseStudyId}/`}>{industry.proof.linkLabel}</a></p>
+    </PageSection>
+
+    {industry.demo && (
+      <PageSection id="demo" heading={industryPage.demoHeading}>
+        <figure class="demo">
+          <video
+            class="demo__video"
+            controls
+            preload="none"
+            playsinline
+            poster={industry.demo.poster}
+            aria-describedby="demo-caption"
+          >
+            <source src={industry.demo.src} />
+            {industry.demo.captionsSrc && (
+              <track kind="captions" src={industry.demo.captionsSrc} srclang="en" label="English" default />
+            )}
+          </video>
+          <figcaption id="demo-caption" class="demo__caption">{industry.demo.caption}</figcaption>
+        </figure>
+        <details class="demo__transcript">
+          <summary>{industryPage.demoTranscriptLabel}</summary>
+          <p>{industry.demo.transcript}</p>
+        </details>
+      </PageSection>
+    )}
+
+    <PageSection id="start" heading={industryPage.startHeading}>
+      <IndustryTimeline steps={industry.startSteps} />
+    </PageSection>
+
+    <PageSection id="faq" heading={industryPage.faqHeading}>
+      <ul>
+        {industry.faqs.map((f) => (
+          <li class="faq-item">
+            <h3>{f.q}</h3>
+            <p>{f.a}</p>
+          </li>
+        ))}
+      </ul>
+    </PageSection>
+
+    <PageSection id="related" heading={industryPage.relatedHeading}>
+      <ul>
+        {services.map((s) => (
+          <li><a class="text-link" href={`/services/${s.id}/`}>{s.name}</a></li>
+        ))}
+      </ul>
+    </PageSection>
+
+    <PageSection id="contact" heading={industryPage.ctaHeading}>
+      <p>{industry.cta}</p>
+      <div class="cta-row">
+        <CtaLink href={site.whatsapp.href} label={site.whatsapp.label} external />
+        <CtaLink href={`mailto:${site.email}`} label={industryPage.ctaEmailLabel} variant="secondary" />
+      </div>
+    </PageSection>
+  </PageShell>
+</BaseLayout>
+
+<style>
+  .faq-item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .module-name {
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  .module {
+    display: grid;
+    grid-template-columns: 5rem 1fr;
+    gap: var(--space-4);
+    align-items: start;
+  }
+
+  .module__graphic {
+    padding-top: var(--space-1);
+  }
+
+  @media (min-width: 768px) {
+    .module {
+      grid-template-columns: 6rem 1fr;
+      gap: var(--space-5);
+    }
+  }
+
+  .demo {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .demo__video {
+    width: 100%;
+    height: auto;
+    border: var(--border-width) solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg);
+  }
+
+  .demo__video:focus-visible,
+  .demo__transcript summary:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  .demo__caption {
+    font-size: var(--fs-2);
+    color: var(--muted);
+  }
+
+  .demo__transcript {
+    margin-top: var(--space-4);
+  }
+
+  .demo__transcript summary {
+    cursor: pointer;
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-size: var(--fs-2);
+  }
+
+  .demo__transcript p {
+    margin-top: var(--space-3);
+  }
+
+  .cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-5);
+  }
+</style>
