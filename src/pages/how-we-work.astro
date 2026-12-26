@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageShell from '../components/ui/PageShell.astro';
 import PageHeader from '../components/ui/PageHeader.astro';
+import HowWeWorkGraphic from '../components/ui/HowWeWorkGraphic.astro';
 import CtaLink from '../components/ui/CtaLink.astro';
 import { howWeWork } from '../data/how-we-work';
 import { site } from '../data/site';
@@ -17,6 +18,10 @@ const crumbs = [
 <BaseLayout title={howWeWork.title} description={howWeWork.answer} crumbs={crumbs}>
   <PageShell>
     <PageHeader label={howWeWork.breadcrumb} title={howWeWork.heading} answer={howWeWork.answer} />
+
+    <div class="graphic">
+      <HowWeWorkGraphic graphic={howWeWork.graphic} idPrefix="how-we-work" />
+    </div>
 
     <ol class="steps">
       {howWeWork.steps.map((step) => (
@@ -36,6 +41,10 @@ const crumbs = [
 </BaseLayout>
 
 <style>
+  .graphic {
+    margin-bottom: var(--space-8);
+  }
+
   .steps {
     max-width: 65ch;
   }

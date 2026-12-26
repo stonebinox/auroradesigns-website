@@ -4,6 +4,25 @@ export interface HowWeWorkStep {
   description: string;
 }
 
+export interface HowWeWorkGraphicNode {
+  name: string;
+  detail: string;
+}
+
+export interface HowWeWorkGraphic {
+  title: string;
+  desc: string;
+  repo: HowWeWorkGraphicNode;
+  planner: HowWeWorkGraphicNode;
+  builder: HowWeWorkGraphicNode;
+  reviewer: HowWeWorkGraphicNode;
+  redTeam: HowWeWorkGraphicNode;
+  approve: HowWeWorkGraphicNode;
+  shipped: HowWeWorkGraphicNode;
+  returnLabel: string;
+  breaker: HowWeWorkGraphicNode & { label: string };
+}
+
 export const howWeWork = {
   title: 'How we work: AI-assisted engineering with human sign-off',
   heading: "We use a lot of AI. We don't let it grade its own homework.",
@@ -46,6 +65,19 @@ export const howWeWork = {
         'When our conclusion changes twice, we stop guessing and bring in a human. A person reviews and approves every push to your codebase.',
     },
   ],
+  graphic: {
+    title: 'How a change moves from plan to shipped code',
+    desc: 'A loop in one direction. Everyone reads the knowledge repo first. An AI planner makes the plan. An AI builder writes the code. A blind reviewer, who has not seen our theory of the problem, and a red team, who attacks the plan, work in parallel. You approve the push. The change ships. What we learned goes back into the knowledge repo. A separate dashed branch leaves the review stage: when the conclusion changes twice, a person decides.',
+    repo: { name: 'Knowledge repo', detail: 'everyone reads it first and writes back after' },
+    planner: { name: 'AI planner', detail: 'one AI plans' },
+    builder: { name: 'AI builder', detail: 'one AI writes the code' },
+    reviewer: { name: 'Blind reviewer', detail: 'works blind' },
+    redTeam: { name: 'Red team', detail: 'attacks the plan' },
+    approve: { name: 'You approve the push', detail: 'a person signs off' },
+    shipped: { name: 'Shipped', detail: 'into your codebase' },
+    returnLabel: 'what we learned goes back in',
+    breaker: { name: 'A person decides', detail: 'stops guessing, steps in', label: 'conclusion changed twice' },
+  },
   closing:
     'You get senior engineers and well-supervised robots, and a codebase your team can run after we leave.',
   cta: { label: 'Start an engagement', href: '/#contact' },
@@ -56,6 +88,7 @@ export const howWeWork = {
   heading: string;
   answer: string;
   steps: HowWeWorkStep[];
+  graphic: HowWeWorkGraphic;
   closing: string;
   cta: { label: string; href: string };
   homeLink: { label: string; href: string };

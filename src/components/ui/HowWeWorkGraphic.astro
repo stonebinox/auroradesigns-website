@@ -1,0 +1,266 @@
+---
+import type { HowWeWorkGraphic, HowWeWorkGraphicNode } from '../../data/how-we-work';
+
+interface Props {
+  graphic: HowWeWorkGraphic;
+  idPrefix: string;
+  variant?: 'full';
+}
+
+const { graphic, idPrefix, variant = 'full' } = Astro.props;
+
+const CHAR = 0.6;
+const NAME_FS = 13;
+const DETAIL_FS = 10.5;
+
+function wrap(text: string, width: number, fs: number): string[] {
+  const max = Math.max(8, Math.floor(width / (fs * CHAR)) - 1);
+  const lines: string[] = [];
+  let cur = '';
+  for (const word of text.split(' ')) {
+    const next = cur ? `${cur} ${word}` : word;
+    if (next.length > max && cur) {
+      lines.push(cur);
+      cur = word;
+    } else {
+      cur = next;
+    }
+  }
+  if (cur) lines.push(cur);
+  return lines;
+}
+
+interface Box {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  name: string[];
+  detail: string[];
+  kind: 'plain' | 'accent' | 'dashed';
+}
+
+function box(
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  item: HowWeWorkGraphicNode,
+  kind: Box['kind'] = 'plain',
+): Box {
+  return {
+    x,
+    y,
+    w,
+    h,
+    name: wrap(item.name, w - 24, NAME_FS),
+    detail: wrap(item.detail, w - 24, DETAIL_FS),
+    kind,
+  };
+}
+
+function nameY(b: Box, i: number) {
+  return b.y + 22 + i * 16;
+}
+
+function detailY(b: Box, i: number) {
+  return b.y + 22 + (b.name.length - 1) * 16 + 17 + i * 14;
+}
+
+const g = graphic;
+
+const D = { w: 1110, nw: 190, h: 56 };
+const dBoxes: Box[] = [
+  box(0, 148, D.nw, D.h, g.planner),
+  box(230, 148, D.nw, D.h, g.builder),
+  box(460, 106, D.nw, D.h, g.reviewer),
+  box(460, 190, D.nw, D.h, g.redTeam),
+  box(690, 148, D.nw, D.h, g.approve, 'accent'),
+  box(920, 148, D.nw, D.h, g.shipped),
+  box(460, 0, D.nw, D.h, g.breaker, 'dashed'),
+  box(0, 290, D.w, D.h, g.repo),
+];
+const dLines = [
+  'M190 176 H230',
+  'M420 176 H440 V134 H460',
+  'M440 176 V218 H460',
+  'M650 134 H670 V176 H690',
+  'M650 218 H670 V176',
+  'M880 176 H920',
+  'M95 290 V204',
+  'M1015 204 V290',
+];
+const dDashed = ['M555 56 V106'];
+
+const M = { w: 340, x: 28, nw: 296, h: 52, pw: 142, pgap: 12 };
+const mMid = M.x + M.nw / 2;
+const mRow = { repo: 0, plan: 80, build: 160, review: 240, join: 306, approve: 320, ship: 400, breaker: 500 };
+const mEnd = mRow.breaker + M.h;
+const mBoxes: Box[] = [
+  box(0, mRow.repo, M.w, M.h, g.repo),
+  box(M.x, mRow.plan, M.nw, M.h, g.planner),
+  box(M.x, mRow.build, M.nw, M.h, g.builder),
+  box(M.x, mRow.review, M.pw, M.h, g.reviewer),
+  box(M.x + M.pw + M.pgap, mRow.review, M.pw, M.h, g.redTeam),
+  box(M.x, mRow.approve, M.nw, M.h, g.approve, 'accent'),
+  box(M.x, mRow.ship, M.nw, M.h, g.shipped),
+  box(M.x, mRow.breaker, M.nw, M.h, g.breaker, 'dashed'),
+];
+const mReviewMid = mRow.review + M.h / 2;
+const mFork = mRow.review - 14;
+const mLeftMid = M.x + M.pw / 2;
+const mRightMid = M.x + M.pw + M.pgap + M.pw / 2;
+const mRight = M.x + M.nw;
+const mGutter = mRight + 8;
+const mRailY = mRow.ship + M.h / 2;
+const mLines = [
+  `M${mMid} ${M.h} V${mRow.plan}`,
+  `M${mMid} ${mRow.plan + M.h} V${mRow.build}`,
+  `M${mMid} ${mRow.build + M.h} V${mFork}`,
+  `M${mLeftMid} ${mRow.review} V${mFork} H${mRightMid} V${mRow.review}`,
+  `M${mLeftMid} ${mRow.review + M.h} V${mRow.join} H${mRightMid} V${mRow.review + M.h}`,
+  `M${mMid} ${mRow.join} V${mRow.approve}`,
+  `M${mMid} ${mRow.approve + M.h} V${mRow.ship}`,
+  `M${M.x} ${mRailY} H8 V${M.h}`,
+];
+const mDashed = [`M${mRight} ${mReviewMid} H${mGutter} V${mRow.breaker + M.h / 2} H${mRight}`];
+const railLabelY = (M.h + mRailY) / 2;
+
+const ids = {
+  dTitle: `${idPrefix}-hww-d-title`,
+  dDesc: `${idPrefix}-hww-d-desc`,
+  mTitle: `${idPrefix}-hww-m-title`,
+  mDesc: `${idPrefix}-hww-m-desc`,
+};
+---
+
+<figure class="hww-graphic" data-variant={variant}>
+  <svg
+    class="hww-graphic__svg hww-graphic__svg--desktop"
+    viewBox={`-1 -1 ${D.w + 2} 348`}
+    role="img"
+    aria-labelledby={`${ids.dTitle} ${ids.dDesc}`}
+  >
+    <title id={ids.dTitle}>{g.title}</title>
+    <desc id={ids.dDesc}>{g.desc}</desc>
+    {dLines.map((d) => <path class="line" d={d} />)}
+    {dDashed.map((d) => <path class="line line--dash" d={d} />)}
+    <circle class="dot" cx="95" cy="204" r="2.5" />
+    <circle class="dot" cx="1015" cy="290" r="2.5" />
+    {dBoxes.map((b) => (
+      <g>
+        <rect class={`node node--${b.kind}`} x={b.x} y={b.y} width={b.w} height={b.h} rx="4" />
+        {b.name.map((l, i) => <text class="name" x={b.x + 12} y={nameY(b, i)}>{l}</text>)}
+        {b.detail.map((l, i) => <text class="detail" x={b.x + 12} y={detailY(b, i)}>{l}</text>)}
+      </g>
+    ))}
+    <text class="note" x="567" y="86">{g.breaker.label}</text>
+    <text class="note note--end" x="1003" y="252">{g.returnLabel}</text>
+  </svg>
+
+  <svg
+    class="hww-graphic__svg hww-graphic__svg--mobile"
+    viewBox={`-1 -1 ${M.w + 2} ${mEnd + 2}`}
+    role="img"
+    aria-labelledby={`${ids.mTitle} ${ids.mDesc}`}
+  >
+    <title id={ids.mTitle}>{g.title}</title>
+    <desc id={ids.mDesc}>{g.desc}</desc>
+    {mLines.map((d) => <path class="line" d={d} />)}
+    {mDashed.map((d) => <path class="line line--dash" d={d} />)}
+    <circle class="dot" cx="8" cy={M.h} r="2.5" />
+    {mBoxes.map((b) => (
+      <g>
+        <rect class={`node node--${b.kind}`} x={b.x} y={b.y} width={b.w} height={b.h} rx="4" />
+        {b.name.map((l, i) => <text class="name" x={b.x + 12} y={nameY(b, i)}>{l}</text>)}
+        {b.detail.map((l, i) => <text class="detail" x={b.x + 12} y={detailY(b, i)}>{l}</text>)}
+      </g>
+    ))}
+    <text class="note note--mid" transform={`translate(22 ${railLabelY}) rotate(-90)`}>{g.returnLabel}</text>
+    <text class="note note--end" x={mRight} y={mRow.breaker - 10}>{g.breaker.label}</text>
+  </svg>
+</figure>
+
+<style>
+  .hww-graphic {
+    --line-opacity: 0.5;
+    margin: 0;
+  }
+
+  .hww-graphic__svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    font-family: var(--font-mono);
+  }
+
+  .hww-graphic__svg--desktop {
+    display: none;
+  }
+
+  .hww-graphic__svg--mobile {
+    max-width: 26rem;
+  }
+
+  @media (min-width: 1024px) {
+    .hww-graphic__svg--desktop {
+      display: block;
+    }
+
+    .hww-graphic__svg--mobile {
+      display: none;
+    }
+  }
+
+  .node {
+    fill: var(--surface);
+    stroke: var(--border);
+    stroke-width: 1;
+  }
+
+  .node--accent {
+    stroke: var(--accent);
+  }
+
+  .node--dashed {
+    fill: none;
+    stroke: var(--muted);
+    stroke-opacity: var(--line-opacity);
+    stroke-dasharray: 4 3;
+  }
+
+  .line {
+    fill: none;
+    stroke: var(--muted);
+    stroke-opacity: var(--line-opacity);
+    stroke-width: 1;
+  }
+
+  .line--dash {
+    stroke-dasharray: 4 3;
+  }
+
+  .dot {
+    fill: var(--muted);
+    fill-opacity: var(--line-opacity);
+  }
+
+  .name {
+    fill: var(--text);
+    font-size: 13px;
+  }
+
+  .detail,
+  .note {
+    fill: var(--muted);
+    font-size: 10.5px;
+  }
+
+  .note--end {
+    text-anchor: end;
+  }
+
+  .note--mid {
+    text-anchor: middle;
+  }
+</style>

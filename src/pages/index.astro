@@ -5,6 +5,7 @@ import Container from '../components/ui/Container.astro';
 import SectionHeading from '../components/ui/SectionHeading.astro';
 import CtaLink from '../components/ui/CtaLink.astro';
 import { hero } from '../data/hero';
+import HowWeWorkGraphic from '../components/ui/HowWeWorkGraphic.astro';
 import { howWeWork } from '../data/how-we-work';
 import { sections } from '../data/sections';
 import { homeLinks } from '../data/pages';
@@ -59,6 +60,9 @@ function statusLabel(status: 'live' | 'building' | 'private'): string {
       <SectionHeading index="01" label="how we work">
         <h2 id="how-we-work-heading">{howWeWork.heading}</h2>
       </SectionHeading>
+      <div class="hww__graphic">
+        <HowWeWorkGraphic graphic={howWeWork.graphic} idPrefix="home" />
+      </div>
       <ol class="hww__steps">
         {howWeWork.steps.map((step) => (
           <li class="hww__step" data-reveal>
@@ -327,6 +331,10 @@ function statusLabel(status: 'live' | 'building' | 'private'): string {
     color: var(--text);
     margin-top: var(--space-4);
     overflow-wrap: anywhere;
+  }
+
+  .hww__graphic {
+    margin-top: var(--space-7);
   }
 
   .hww__steps {
