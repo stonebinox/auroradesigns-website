@@ -1,0 +1,143 @@
+---
+import type { ServiceGraphic } from '../../data/site';
+import { buildScenes } from '../../lib/service-scenes';
+
+interface Props {
+  graphic: ServiceGraphic;
+  idPrefix: string;
+}
+
+const { graphic, idPrefix } = Astro.props;
+const scenes = buildScenes(graphic);
+const variants = [
+  { key: 'desktop', scene: scenes.desktop, id: `${idPrefix}-svc-d` },
+  { key: 'mobile', scene: scenes.mobile, id: `${idPrefix}-svc-m` },
+] as const;
+---
+
+<figure class="svc-graphic" data-kind={graphic.kind}>
+  {variants.map(({ key, scene, id }) => (
+    <svg
+      class={`svc-graphic__svg svc-graphic__svg--${key}`}
+      viewBox={`-1 -1 ${scene.w + 2} ${scene.h + 2}`}
+      role="img"
+      aria-labelledby={`${id}-title ${id}-desc`}
+    >
+      <title id={`${id}-title`}>{graphic.title}</title>
+      <desc id={`${id}-desc`}>{graphic.desc}</desc>
+      {scene.frames.map((f) => (
+        <g>
+          <rect class="frame" x={f.x} y={f.y} width={f.w} height={f.h} rx="4" />
+          <text class="note" x={f.x + 16} y={f.y + 20}>{f.label}</text>
+        </g>
+      ))}
+      {scene.lines.map((d) => <path class="line" d={d} />)}
+      {scene.dashed.map((d) => <path class="line line--dash" d={d} />)}
+      {scene.arrows.map((a) => <path class="line" d={a.d} />)}
+      {scene.dots.map((p) => <circle class="dot" cx={p.x} cy={p.y} r="2.5" />)}
+      {scene.boxes.map((b) => (
+        <g>
+          <rect class={`node node--${b.kind}`} x={b.x} y={b.y} width={b.w} height={b.h} rx="4" />
+          {b.name.map((l, i) => <text class="name" x={b.x + 12} y={b.nameYs[i]}>{l}</text>)}
+          {b.detail.map((l, i) => <text class="detail" x={b.x + 12} y={b.detailYs[i]}>{l}</text>)}
+        </g>
+      ))}
+      {scene.notes.map((n) => (
+        <text class={`note${n.anchor ? ` note--${n.anchor}` : ''}`} x={n.x} y={n.y}>{n.text}</text>
+      ))}
+    </svg>
+  ))}
+</figure>
+
+<style>
+  .svc-graphic {
+    --line-opacity: 0.5;
+    margin: 0 0 var(--space-8);
+  }
+
+  .svc-graphic__svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    font-family: var(--font-mono);
+  }
+
+  .svc-graphic__svg--desktop {
+    display: none;
+  }
+
+  .svc-graphic__svg--mobile {
+    max-width: 26rem;
+  }
+
+  @media (min-width: 1024px) {
+    .svc-graphic__svg--desktop {
+      display: block;
+    }
+
+    .svc-graphic__svg--mobile {
+      display: none;
+    }
+  }
+
+  .frame {
+    fill: none;
+    stroke: var(--border);
+    stroke-width: 1;
+    stroke-dasharray: 4 3;
+  }
+
+  .node {
+    fill: var(--surface);
+    stroke: var(--border);
+    stroke-width: 1;
+  }
+
+  .node--accent {
+    stroke: var(--accent);
+  }
+
+  .node--dashed {
+    fill: none;
+    stroke: var(--muted);
+    stroke-opacity: var(--line-opacity);
+    stroke-dasharray: 4 3;
+  }
+
+  .line {
+    fill: none;
+    stroke: var(--muted);
+    stroke-opacity: var(--line-opacity);
+    stroke-width: 1;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .line--dash {
+    stroke-dasharray: 4 3;
+  }
+
+  .dot {
+    fill: var(--muted);
+    fill-opacity: var(--line-opacity);
+  }
+
+  .name {
+    fill: var(--text);
+    font-size: 13px;
+  }
+
+  .detail,
+  .note {
+    fill: var(--muted);
+    font-size: 10.5px;
+  }
+
+  .note--end {
+    text-anchor: end;
+  }
+
+  .note--middle {
+    text-anchor: middle;
+  }
+</style>

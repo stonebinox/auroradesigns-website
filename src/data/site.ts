@@ -3,6 +3,55 @@ export interface Faq {
   a: string;
 }
 
+export interface ServiceGraphicNode {
+  name: string;
+  detail?: string;
+}
+
+type Trio = [ServiceGraphicNode, ServiceGraphicNode, ServiceGraphicNode];
+
+export type ServiceGraphic = { title: string; desc: string } & (
+  | {
+      kind: 'embedded';
+      frame: string;
+      team: Trio;
+      engineer: ServiceGraphicNode;
+      repo: ServiceGraphicNode;
+    }
+  | {
+      kind: 'gateway';
+      team: ServiceGraphicNode;
+      assistant: ServiceGraphicNode;
+      server: ServiceGraphicNode;
+      gate: ServiceGraphicNode;
+      systemsFrame: string;
+      systems: Trio;
+      audit: ServiceGraphicNode;
+    }
+  | {
+      kind: 'standards';
+      frame: string;
+      existing: Trio;
+      system: ServiceGraphicNode;
+    }
+  | {
+      kind: 'beforeAfter';
+      beforeLabel: string;
+      afterLabel: string;
+      customer: ServiceGraphicNode;
+      before: { middle: ServiceGraphicNode; system: ServiceGraphicNode };
+      after: { middle: ServiceGraphicNode; system: ServiceGraphicNode };
+    }
+  | {
+      kind: 'hub';
+      repo: ServiceGraphicNode;
+      engineers: ServiceGraphicNode;
+      aiTools: ServiceGraphicNode;
+      readLabel: string;
+      writeLabel: string;
+    }
+);
+
 export interface Service {
   id: string;
   name: string;
@@ -13,6 +62,7 @@ export interface Service {
   proof: string[];
   proofNote: string;
   related: string[];
+  graphic: ServiceGraphic;
   faqs: Faq[];
 }
 
@@ -151,6 +201,15 @@ const services: Service[] = [
       ],
       proofNote: 'The web-data infrastructure and recruitment case studies.',
       related: ['engineering-knowledge-bases', 'systems-architecture'],
+      graphic: {
+        kind: 'embedded',
+        title: 'How a forward-deployed engineer works inside your team',
+        desc: 'A dashed frame labelled Your team holds three things: Standups, Your repos and Code review. Our engineer sits inside the frame and works through all three. Outside the frame is the knowledge repo, which stays with you when we leave.',
+        frame: 'Your team',
+        team: [{ name: 'Standups' }, { name: 'Your repos' }, { name: 'Code review' }],
+        engineer: { name: 'Our engineer' },
+        repo: { name: 'Knowledge repo', detail: 'stays when we leave' },
+      },
       faqs: [
         {
           q: 'How is this different from outsourcing?',
@@ -180,6 +239,18 @@ const services: Service[] = [
       proofNote:
         'Maison de Medusa. One admin, working with an AI assistant, manages 90+ members, four instructors and a six-person cafe team.',
       related: ['ai-workflow-rebuilds', 'forward-deployed-engineering'],
+      graphic: {
+        kind: 'gateway',
+        title: 'How an AI assistant reaches your systems through an MCP server',
+        desc: 'Your team asks in plain chat. An AI assistant passes the request to an MCP server. Writes go through a gate that shows a preview and waits for you to confirm. The MCP server then reaches your systems, such as payments, messaging and booking. The MCP server also feeds an audit log that records what the AI did and for whom.',
+        team: { name: 'Your team', detail: 'asks in plain chat' },
+        assistant: { name: 'AI assistant', detail: 'connects via MCP' },
+        server: { name: 'MCP server', detail: 'your business actions' },
+        gate: { name: 'Preview, then you confirm', detail: 'before writes' },
+        systemsFrame: 'Your systems',
+        systems: [{ name: 'Payments' }, { name: 'Messaging' }, { name: 'Booking' }],
+        audit: { name: 'Audit log', detail: 'what the AI did, for whom' },
+      },
       faqs: [
         {
           q: 'What is MCP?',
@@ -209,6 +280,14 @@ const services: Service[] = [
       proofNote:
         'The hotel-booking architecture case study (architecture stage, in active development).',
       related: ['forward-deployed-engineering', 'ai-agents-mcp'],
+      graphic: {
+        kind: 'standards',
+        title: 'How a new system fits inside what you cannot replace',
+        desc: 'A dashed frame labelled Standards you cannot replace holds three existing things: industry standards, legacy systems and live production code. The new system sits inside the frame and connects to each of them. Its decisions are written down and reviewed before code.',
+        frame: 'Standards you cannot replace',
+        existing: [{ name: 'Industry standards' }, { name: 'Legacy systems' }, { name: 'Live production code' }],
+        system: { name: 'New system', detail: 'written decisions, reviewed before code' },
+      },
       faqs: [
         {
           q: 'Do you only design, or also build?',
@@ -238,6 +317,22 @@ const services: Service[] = [
       proofNote:
         'The recruitment case study: a human-mediated talent service rebuilt into a self-serve, AI-driven recruiter workflow during a large migration.',
       related: ['ai-agents-mcp', 'forward-deployed-engineering'],
+      graphic: {
+        kind: 'beforeAfter',
+        title: 'A human-run process before and after the rebuild',
+        desc: 'Two rows. Before: a customer reaches your system through a person in the middle. After: the customer uses a self-serve workflow that replaces the manual steps and reaches your system directly, with your live production code kept running.',
+        beforeLabel: 'Before',
+        afterLabel: 'After',
+        customer: { name: 'Customer' },
+        before: {
+          middle: { name: 'A person in the middle', detail: 'manual steps' },
+          system: { name: 'Your system', detail: 'live production code' },
+        },
+        after: {
+          middle: { name: 'Self-serve workflow', detail: 'replaces the manual steps' },
+          system: { name: 'Your system', detail: 'live production code' },
+        },
+      },
       faqs: [
         {
           q: 'Do we need to rebuild from scratch?',
@@ -267,6 +362,16 @@ const services: Service[] = [
       proofNote:
         'The web-data infrastructure case study. The team adopted the knowledge base and contributes to it.',
       related: ['forward-deployed-engineering', 'ai-workflow-rebuilds'],
+      graphic: {
+        kind: 'hub',
+        title: 'How engineers and AI tools use the knowledge repo',
+        desc: 'The knowledge repo sits in the centre. Engineers on one side and AI tools on the other each read it first and write back what they learn.',
+        repo: { name: 'Knowledge repo', detail: 'how your systems work and why' },
+        engineers: { name: 'Engineers' },
+        aiTools: { name: 'AI tools' },
+        readLabel: 'read first',
+        writeLabel: 'write back',
+      },
       faqs: [
         {
           q: 'Is this just documentation?',
