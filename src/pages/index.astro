@@ -5,6 +5,7 @@ import Container from '../components/ui/Container.astro';
 import SectionHeading from '../components/ui/SectionHeading.astro';
 import CtaLink from '../components/ui/CtaLink.astro';
 import { hero } from '../data/hero';
+import HomeHeroGraphic from '../components/ui/HomeHeroGraphic.astro';
 import HowWeWorkGraphic from '../components/ui/HowWeWorkGraphic.astro';
 import { howWeWork } from '../data/how-we-work';
 import { sections } from '../data/sections';
@@ -24,6 +25,7 @@ const products = allProducts.sort((a, b) => {
   return a.data.name.localeCompare(b.data.name);
 });
 
+const headlineWords = hero.headline.split(' ');
 const NBSP = '\u00A0';
 const founderNames = site.founders.map((f) => ({ name: f.name.replace(/ /g, NBSP), url: f.url }));
 const founderSep = '\u0000';
@@ -40,15 +42,22 @@ function statusLabel(status: 'live' | 'building' | 'private'): string {
   <!-- Hero region -->
   <section class="hero" aria-labelledby="hero-heading">
     <Container>
-      <div class="hero__content" data-reveal>
-        <p class="hero__eyebrow">{hero.eyebrow}</p>
-        <div class="hero__heading-wrap">
-          <h1 id="hero-heading" class="hero__heading">{hero.headline}</h1>
+      <div class="hero__layout">
+        <div class="hero__content" data-reveal>
+          <p class="hero__eyebrow">{hero.eyebrow}</p>
+          <div class="hero__heading-wrap">
+            <h1 id="hero-heading" class="hero__heading">{headlineWords.map((w, i) => (
+            <>{i > 0 && ' '}{w.includes('-') ? <span class="hero__nowrap">{w}</span> : w}</>
+          ))}</h1>
+          </div>
+          <p class="hero__summary">{hero.subheadline}</p>
+          <div class="hero__actions">
+            <CtaLink href={hero.cta.href} label={hero.cta.label} />
+            <CtaLink href={site.whatsapp.href} label={site.whatsapp.cta} external variant="secondary" />
+          </div>
         </div>
-        <p class="hero__summary">{hero.subheadline}</p>
-        <div class="hero__actions">
-          <CtaLink href={hero.cta.href} label={hero.cta.label} />
-          <CtaLink href={site.whatsapp.href} label={site.whatsapp.cta} external variant="secondary" />
+        <div class="hero__graphic">
+          <HomeHeroGraphic graphic={hero.graphic} idPrefix="home-hero" />
         </div>
       </div>
     </Container>
@@ -227,6 +236,28 @@ function statusLabel(status: 'live' | 'building' | 'private'): string {
     padding-block: var(--space-10);
   }
 
+  .hero__layout {
+    min-width: 0;
+  }
+
+  .hero__graphic {
+    display: none;
+    min-width: 0;
+  }
+
+  @media (min-width: 1280px) {
+    .hero__layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 25rem);
+      gap: var(--space-8);
+      align-items: center;
+    }
+
+    .hero__graphic {
+      display: block;
+    }
+  }
+
   .hero__content {
     display: flex;
     flex-direction: column;
@@ -287,6 +318,10 @@ function statusLabel(status: 'live' | 'building' | 'private'): string {
     font-size: var(--fs-8);
     max-width: 20ch;
     overflow-wrap: anywhere;
+  }
+
+  .hero__nowrap {
+    white-space: nowrap;
   }
 
   /* Summary */

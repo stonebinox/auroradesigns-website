@@ -11,7 +11,7 @@ export interface SceneBox {
   h: number;
   name: string[];
   detail: string[];
-  kind: 'plain' | 'accent' | 'dashed';
+  kind: 'plain' | 'accent' | 'dashed' | 'emphasis';
   nameYs: number[];
   detailYs: number[];
 }

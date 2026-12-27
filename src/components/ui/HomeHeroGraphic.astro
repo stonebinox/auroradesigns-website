@@ -1,0 +1,92 @@
+---
+import type { HeroGraphic } from '../../data/hero';
+import { buildHeroScene } from '../../lib/hero-scene';
+import { LABEL_SIZE, DETAIL_SIZE } from '../../lib/scene-kit';
+
+interface Props {
+  graphic: HeroGraphic;
+  idPrefix: string;
+}
+
+const { graphic, idPrefix } = Astro.props;
+const scene = buildHeroScene(graphic);
+---
+
+<figure class="home-hero-graphic">
+  <svg
+    class="home-hero-graphic__svg"
+    viewBox={`-1 -1 ${scene.w + 2} ${scene.h + 2}`}
+    role="img"
+    aria-labelledby={`${idPrefix}-title ${idPrefix}-desc`}
+  >
+    <title id={`${idPrefix}-title`}>{graphic.title}</title>
+    <desc id={`${idPrefix}-desc`}>{graphic.desc}</desc>
+    {scene.frames.map((f) => (
+      <g>
+        <rect class="frame" x={f.x} y={f.y} width={f.w} height={f.h} rx="4" />
+        <text class="note" font-size={DETAIL_SIZE} x={f.x + 16} y={f.y + 20}>{f.label}</text>
+      </g>
+    ))}
+    {scene.lines.map((d) => <path class="line" d={d} />)}
+    {scene.arrows.map((a) => <path class="line" d={a.d} />)}
+    {scene.boxes.map((b) => (
+      <g>
+        <rect class={`node node--${b.kind}`} x={b.x} y={b.y} width={b.w} height={b.h} rx="4" />
+        {b.name.map((l, i) => <text class="name" font-size={LABEL_SIZE} x={b.x + 12} y={b.nameYs[i]}>{l}</text>)}
+        {b.detail.map((l, i) => <text class="detail" font-size={DETAIL_SIZE} x={b.x + 12} y={b.detailYs[i]}>{l}</text>)}
+      </g>
+    ))}
+    {scene.notes.map((n) => (
+      <text class="note" font-size={DETAIL_SIZE} x={n.x} y={n.y}>{n.text}</text>
+    ))}
+  </svg>
+</figure>
+
+<style>
+  .home-hero-graphic {
+    --line-opacity: 0.5;
+    margin: 0;
+  }
+
+  .home-hero-graphic__svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    font-family: var(--font-mono);
+  }
+
+  .frame {
+    fill: none;
+    stroke: var(--border);
+    stroke-width: 1;
+    stroke-dasharray: 4 3;
+  }
+
+  .node {
+    fill: var(--surface);
+    stroke: var(--border);
+    stroke-width: 1;
+  }
+
+  .node--emphasis {
+    stroke: var(--text);
+  }
+
+  .line {
+    fill: none;
+    stroke: var(--muted);
+    stroke-opacity: var(--line-opacity);
+    stroke-width: 1;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .name {
+    fill: var(--text);
+  }
+
+  .detail,
+  .note {
+    fill: var(--muted);
+  }
+</style>
