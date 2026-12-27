@@ -1,4 +1,5 @@
 ---
+import { LABEL_SIZE, DETAIL_SIZE } from '../../lib/scene-kit';
 import type { ServiceGraphic } from '../../data/site';
 import { buildScenes } from '../../lib/service-scenes';
 
@@ -28,7 +29,7 @@ const variants = [
       {scene.frames.map((f) => (
         <g>
           <rect class="frame" x={f.x} y={f.y} width={f.w} height={f.h} rx="4" />
-          <text class="note" x={f.x + 16} y={f.y + 20}>{f.label}</text>
+          <text class="note" font-size={DETAIL_SIZE} x={f.x + 16} y={f.y + 20}>{f.label}</text>
         </g>
       ))}
       {scene.lines.map((d) => <path class="line" d={d} />)}
@@ -38,12 +39,18 @@ const variants = [
       {scene.boxes.map((b) => (
         <g>
           <rect class={`node node--${b.kind}`} x={b.x} y={b.y} width={b.w} height={b.h} rx="4" />
-          {b.name.map((l, i) => <text class="name" x={b.x + 12} y={b.nameYs[i]}>{l}</text>)}
-          {b.detail.map((l, i) => <text class="detail" x={b.x + 12} y={b.detailYs[i]}>{l}</text>)}
+          {b.name.map((l, i) => <text class="name" font-size={LABEL_SIZE} x={b.x + 12} y={b.nameYs[i]}>{l}</text>)}
+          {b.detail.map((l, i) => <text class="detail" font-size={DETAIL_SIZE} x={b.x + 12} y={b.detailYs[i]}>{l}</text>)}
         </g>
       ))}
       {scene.notes.map((n) => (
-        <text class={`note${n.anchor ? ` note--${n.anchor}` : ''}`} x={n.x} y={n.y}>{n.text}</text>
+        <text
+          class={`note${n.anchor ? ` note--${n.anchor}` : ''}`}
+          font-size={DETAIL_SIZE}
+          x={n.rotate ? undefined : n.x}
+          y={n.rotate ? undefined : n.y}
+          transform={n.rotate ? `translate(${n.x} ${n.y}) rotate(-90)` : undefined}
+        >{n.text}</text>
       ))}
     </svg>
   ))}
@@ -124,13 +131,11 @@ const variants = [
 
   .name {
     fill: var(--text);
-    font-size: 13px;
   }
 
   .detail,
   .note {
     fill: var(--muted);
-    font-size: 10.5px;
   }
 
   .note--end {

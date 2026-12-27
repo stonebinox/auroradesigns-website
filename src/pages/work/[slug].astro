@@ -2,19 +2,21 @@
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Container from '../../components/ui/Container.astro';
+import CaseStudyGraphic from '../../components/ui/CaseStudyGraphic.astro';
 import { site } from '../../data/site';
 import { servicePage } from '../../data/pages';
+import { getCaseStudyGraphic } from '../../data/case-studies';
 import { absoluteUrl, articleNode } from '../../lib/seo';
 
 export async function getStaticPaths() {
   const work = await getCollection('work');
   return work.map((entry) => ({
     params: { slug: entry.id },
-    props: { entry },
+    props: { entry, graphic: getCaseStudyGraphic(entry.id) },
   }));
 }
 
-const { entry } = Astro.props;
+const { entry, graphic } = Astro.props;
 const { Content } = await render(entry);
 const services = site.services.filter((s) => s.proof.includes(entry.id));
 
@@ -96,6 +98,8 @@ const jsonLd = [
           </dl>
         )}
       </div>
+
+      <CaseStudyGraphic graphic={graphic} idPrefix={entry.id} />
 
       <div class="case-study__body">
         <Content />
